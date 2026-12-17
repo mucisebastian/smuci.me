@@ -39,8 +39,8 @@ My side projects are six planets orbiting a small spinning Earth labeled "Me":
 
 ### Read
 - 32 books with my ratings and my own reviews, favorites first, as a shelf of covers to flip through.
-- My top pick, *A Gentleman in Moscow*, comes right after it, with a rust bookmark ribbon on its cover.
-- The book I'm reading now leads the shelf, marked **Currently reading** with the same ribbon (right now *Greenlights* by Matthew McConaughey). My rating and review go up when I finish it.
+- The book I'm reading now leads the shelf, marked **Currently reading** with a rust bookmark ribbon on its cover (right now *Greenlights* by Matthew McConaughey). My rating and review go up when I finish it.
+- My top pick, *A Gentleman in Moscow*, comes right after it.
 - **Hand me a book** picks a random favorite (or anything I gave 4.5 stars or more) and slides it into view.
 
 ### Watched

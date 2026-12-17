@@ -250,10 +250,9 @@ li.unfold{animation:unfold .45s var(--out) both}
 .sg-a{margin-top:8px;font-size:17px;color:var(--slate)}
 .sg-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;color:var(--graphite)}
 .sg-fav{color:var(--porcelain)}.sg-fav span{color:var(--throat)}.sg-fav.top,.sg-fav.now{color:var(--throat);font-weight:600}.sg-fav .ob{display:inline-block;vertical-align:-1px;margin-right:3px}
-/* my top pick: a rust bookmark ribbon tucked into the top of its cover, in the swallow's colour */
-/* the book I'm reading now wears the same ribbon */
-.bk.top,.bk.now{position:relative}
-.bk.top::after,.bk.now::after{content:"";position:absolute;top:-9px;right:16%;width:clamp(11px,1.1vw,15px);height:clamp(40px,4.4vw,56px);background:linear-gradient(90deg,#b84a2e,var(--throat) 45%,#d9694a);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));pointer-events:none}
+/* the book I'm reading now: a rust bookmark ribbon tucked into the top of its cover, in the swallow's colour */
+.bk.now{position:relative}
+.bk.now::after{content:"";position:absolute;top:-9px;right:16%;width:clamp(11px,1.1vw,15px);height:clamp(40px,4.4vw,56px);background:linear-gradient(90deg,#b84a2e,var(--throat) 45%,#d9694a);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));pointer-events:none}
 .sg-side{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.sg-note{font:400 13px/20px var(--mono);color:var(--graphite)}
 .sg-r{display:flex;align-items:baseline;gap:14px;font-size:15px}
 .sg-r .lbl{width:86px;flex:none;font-size:14px;color:var(--graphite)}
