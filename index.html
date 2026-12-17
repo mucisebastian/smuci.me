@@ -1514,18 +1514,32 @@ const listen = { playing: false };
     if (h < 48) return 'Played yesterday';
     return 'Played ' + new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
   };
+  /* Last.fm only saves a song to my history once I've heard about half of it, and its "now playing" flag can lapse mid-song.
+     So the page remembers the last song it saw playing: if that song never made it into the history (skipped, or still on its
+     way), it stays on top as "Played just now" instead of jumping back to an older song */
+  const same = (a, b) => !!(a && b && a.name === b.name && txt(a.artist) === txt(b.artist));
+  let seen = null;
+  try { const v = JSON.parse(localStorage.getItem('smuci-np') || 'null'); if (v && v.t && Date.now() - v.at < 6 * 36e5) seen = v; } catch (e) {}
   const show = list => {
     const songs = list.filter(t => !NOISE.test(`${t.name} ${txt(t.album)} ${txt(t.artist)}`));
-    const t = songs[0];
+    let t = songs[0], rest = songs.slice(1);
     if (!t) return;
     const live = !!(t['@attr'] && t['@attr'].nowplaying === 'true');
-    wt.textContent = live ? 'Playing now' : t.date ? ago(+t.date.uts * 1000) : 'Played recently';
+    let status = live ? 'Playing now' : t.date ? ago(+t.date.uts * 1000) : 'Played recently';
+    if (live) {
+      seen = { t: { name: t.name, artist: { '#text': txt(t.artist) }, album: { '#text': txt(t.album) }, image: t.image || [] }, at: Date.now() };
+      try { localStorage.setItem('smuci-np', JSON.stringify(seen)); } catch (e) {}
+      rest = songs.slice(1).filter(s => !same(s, t) || !s.date || Date.now() - s.date.uts * 1000 > 15 * 6e4);
+    } else if (seen && !same(seen.t, t) && (!t.date || seen.at > t.date.uts * 1000)) {
+      rest = songs; t = seen.t; status = ago(seen.at);
+    }
+    wt.textContent = status;
     setLive(live);
     song.textContent = t.name;
     who.textContent = txt(t.artist);
     paint(cvMain, t);
     /* the three before it, each with a small cover; only rebuilt when the songs change */
-    const prev = songs.slice(1, 4), sig = prev.map(s => keyOf(s) + '|' + s.name).join('/');
+    const prev = rest.slice(0, 3), sig = prev.map(s => keyOf(s) + '|' + s.name).join('/');
     if (sig !== prevSig) {
       prevSig = sig;
       ol.replaceChildren(...prev.map(s => {
@@ -1536,7 +1550,8 @@ const listen = { playing: false };
     before.hidden = !ol.children.length;
     np.hidden = false;
   };
-  const api = (method, extra) => fetch(`https://ws.audioscrobbler.com/2.0/?method=${method}&user=${LFM.user}&api_key=${LFM.key}&format=json&${extra}`).then(r => r.json()).then(j => { if (j.error) throw j; return j; });
+  /* a fresh answer every time: the timestamp keeps any cache between here and Last.fm from handing back an older copy */
+  const api = (method, extra) => fetch(`https://ws.audioscrobbler.com/2.0/?method=${method}&user=${LFM.user}&api_key=${LFM.key}&format=json&${extra}&_=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).then(j => { if (j.error) throw j; return j; });
   let last = 0, busy = false;
   const load = async () => {
     if (!LFM.key || busy || document.hidden) return;
