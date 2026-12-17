@@ -1412,7 +1412,7 @@ remeasure();
 new ResizeObserver(remeasure).observe(document.body);
 addEventListener('resize', remeasure);
 
-/* Listening: the last song I played on Spotify, by way of Last.fm, checked every minute while the page is open.
+/* Listening: the last song I played on Spotify, by way of Last.fm, checked every 10 seconds while the page is in view (and not at all while it's in a background tab).
    The pink and brown noise I fall asleep to is skipped, so it shows the last real song.
    Reading it needs Last.fm Pro on the account that owns this key; if Last.fm stops answering, the room shows only its title and line. */
 const listen = { playing: false };
@@ -1483,9 +1483,9 @@ const listen = { playing: false };
     busy = false;
   };
   setTimeout(load, 1200);
-  setInterval(load, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 30000) load(); });
-  d.addEventListener('opened', () => { if (Date.now() - last > 20000) load(); });
+  setInterval(load, 10000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 10000) load(); });
+  d.addEventListener('opened', () => { if (Date.now() - last > 5000) load(); });
 }
 
 /* rooms open from wherever you clicked, and close a little faster than they open */

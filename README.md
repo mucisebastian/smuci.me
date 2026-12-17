@@ -47,7 +47,7 @@ My side projects are six planets orbiting a small spinning Earth labeled "Me":
 - **Hand me something** works here too: it hands you a poster card for one of my favorites or top-rated films, with its year and director.
 
 ### Listening
-- The last song I played on Spotify and the three before it, pulled live from Last.fm every minute.
+- The last song I played on Spotify and the three before it, pulled live from Last.fm every 10 seconds while the page is open. Nobody needs to refresh.
 - When I'm playing something right now, a little green dotted equalizer bounces next to "Listening" on the planet, in the list and in the room.
 - Inside the room, the swallow sits on a branch of its own and sings, with ASCII notes floating up from its bill. It sings a bit livelier while I'm listening.
 - The pink and brown noise I fall asleep to is skipped, so it always shows a real song.
