@@ -39,6 +39,7 @@ My side projects are six planets orbiting a small spinning Earth labeled "Me":
 
 ### Read
 - 32 books with my ratings and my own reviews, favorites first, as a shelf of covers to flip through.
+- My favorite book ever, *A Gentleman in Moscow*, leads the shelf with a rust bookmark ribbon on its cover.
 - **Hand me a book** picks a random favorite (or anything I gave 4.5 stars or more) and slides it into view.
 
 ### Watched
