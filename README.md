@@ -39,12 +39,12 @@ My side projects are six planets orbiting a small spinning Earth labeled "Me":
 
 ### Read
 - 32 books with my ratings and my own reviews, favorites first, as a shelf of covers to flip through.
-- **Hand me something** picks a random favorite (or anything I gave 4.5 stars or more) and slides it into view.
+- **Hand me a book** picks a random favorite (or anything I gave 4.5 stars or more) and slides it into view.
 
 ### Watched
 - "An attempt at becoming cultured": 126 films logged on Letterboxd.
 - My four favorites appear as posters. Under **Lately**, each recent film shows its poster, my stars, and a heart if I liked it.
-- **Hand me something** works here too: it hands you a poster card for one of my favorites or top-rated films, with its year and director.
+- **Hand me a movie** hands you a poster card for one of my favorites or top-rated films, with its year and director.
 
 ### Listening
 - The last song I played on Spotify and the three before it, pulled live from Last.fm every 10 seconds while the page is open. Nobody needs to refresh.
