@@ -49,11 +49,11 @@ My side projects are six planets orbiting a small spinning Earth labeled "Me":
 - **Hand me a movie** hands you a poster card for one of my favorites or top-rated films, with its year and director.
 
 ### Listening
-- The last song I played on Spotify and the three before it, pulled live from Last.fm every 10 seconds while the page is open. Nobody needs to refresh.
+- The last song I played on Spotify and the three before it, pulled live from Last.fm the moment someone opens the page, then every 10 seconds while it's open. Nobody needs to refresh.
 - When I'm playing something right now, a little green dotted equalizer bounces next to "Listening" on the planet, in the list and in the room.
 - Inside the room, the swallow sits on a branch of its own and sings, with ASCII notes floating up from its bill. It sings a bit livelier while I'm listening.
 - The pink and brown noise I fall asleep to is skipped, so it always shows a real song.
-- Every song gets its cover. If Last.fm's image doesn't load, it tries a backup copy and then Apple's music search, and a small ASCII record holds the spot in the meantime.
+- Every song gets its cover. If Last.fm's image doesn't load, it tries a backup copy, then Apple's and Deezer's music search (only taking a cover when the artist and song match), and a small ASCII record holds the spot in the meantime.
 
 ### Say hi
 - My email opens a new Gmail draft with the subject "Saw your website" already filled in.

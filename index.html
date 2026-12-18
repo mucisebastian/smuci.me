@@ -48,7 +48,7 @@ p{margin:0;text-wrap:pretty}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
 a,button{touch-action:manipulation}
-:focus-visible{outline:2px solid var(--porcelain);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:2px solid var(--porcelain);outline-offset:3px;border-radius:6px}dialog:focus,dialog:focus-visible{outline:none}
 .skip{position:fixed;left:12px;top:-64px;z-index:10;background:var(--porcelain);color:var(--dusk);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;transition:top .2s var(--out)}
 .skip:focus{top:12px}
 .wrap{max-width:1200px;margin:0 auto;padding-inline:max(var(--pad),env(safe-area-inset-left)) max(var(--pad),env(safe-area-inset-right))}
@@ -1457,7 +1457,7 @@ const listen = { playing: false };
   };
   const txt = v => (v && (v['#text'] ?? v.name)) || '';
   /* cover art: try Last.fm's image, then the same image from its other address and a smaller size, then the song's cover from
-     Apple's music search. Each one is loaded out of sight first and only shown once it has fully arrived. Results are remembered,
+     Apple's music search, then Deezer's. Each one is loaded out of sight first and only shown once it has fully arrived. Results are remembered,
      so the checks every 10 seconds don't reload or flicker; a miss is retried after two minutes */
   const keyOf = t => (txt(t.artist) + '|' + (txt(t.album) || t.name)).toLowerCase();
   const fromLfm = t => {
@@ -1473,24 +1473,43 @@ const listen = { playing: false };
     im.src = u;
   });
   let jn = 0;
-  const apple = (artist, title) => new Promise(ok => {
+  const jsonp = url => new Promise(ok => {
     const cb = '__cover' + (++jn), sc = document.createElement('script');
     let done = false;
     const end = v => { if (done) return; done = true; try { delete window[cb]; } catch (e) {} sc.remove(); ok(v); };
-    window[cb] = j => { const r = (j && j.results || [])[0]; end(r && r.artworkUrl100 ? r.artworkUrl100.replace(/\/\d+x\d+bb\./, '/300x300bb.') : ''); };
-    sc.src = 'https://itunes.apple.com/search?media=music&entity=song&limit=1&term=' + encodeURIComponent(artist + ' ' + title) + '&callback=' + cb;
-    sc.onerror = () => end('');
-    setTimeout(() => end(''), 6000);
+    window[cb] = j => end(j || null);
+    sc.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+    sc.onerror = () => end(null);
+    setTimeout(() => end(null), 6000);
     document.head.appendChild(sc);
   });
+  /* a search result only counts if it is the same artist and the same song, so a song nobody has art for keeps its placeholder
+     instead of borrowing a stranger's cover */
+  const norm = v => (v || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\s*[([].*?[)\]]/g, '').replace(/\s+-\s+.*$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const fits = (artist, title, ra, rt) => {
+    const a = norm(artist), b = norm(ra), t = norm(title), u = norm(rt);
+    return !!(a && b && t && u) && (a === b || b.includes(a) || a.includes(b)) && (u === t || u.startsWith(t + ' ') || t.startsWith(u + ' '));
+  };
+  const apple = async (artist, title) => {
+    const j = await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=10&term=' + encodeURIComponent(artist + ' ' + title));
+    const r = (j && j.results || []).find(r => r.artworkUrl100 && fits(artist, title, r.artistName, r.trackName));
+    return r ? r.artworkUrl100.replace(/\/\d+x\d+bb\./, '/300x300bb.') : '';
+  };
+  const deezer = async (artist, title) => {
+    const j = await jsonp('https://api.deezer.com/search?output=jsonp&limit=10&q=' + encodeURIComponent(`artist:"${artist}" track:"${title}"`));
+    const r = (j && j.data || []).find(r => r.album && (r.album.cover_big || r.album.cover_medium) && fits(artist, title, r.artist && r.artist.name, r.title));
+    return r ? (r.album.cover_big || r.album.cover_medium) : '';
+  };
   const arts = new Map();
   const findArt = t => {
     const k = keyOf(t);
     if (!arts.has(k)) {
       arts.set(k, (async () => {
         for (const u of fromLfm(t)) { try { return await preload(u); } catch (e) {} }
-        const u = await apple(txt(t.artist), t.name);
-        if (u) { try { return await preload(u); } catch (e) {} }
+        for (const look of [apple, deezer]) {
+          const u = await look(txt(t.artist), t.name);
+          if (u) { try { return await preload(u); } catch (e) {} }
+        }
         setTimeout(() => arts.delete(k), 120000);
         return '';
       })());
@@ -1517,11 +1536,11 @@ const listen = { playing: false };
     return 'Played ' + new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
   };
   /* Last.fm only saves a song to my history once I've heard about half of it, and its "now playing" flag can lapse mid-song.
-     So the page remembers the last song it saw playing: if that song never made it into the history (skipped, or still on its
-     way), it stays on top as "Played just now" instead of jumping back to an older song */
+     So while the page stays open it remembers the last song it saw playing: if that song never made it into the history
+     (skipped, or still on its way), it stays on top as "Played just now" for up to 20 minutes instead of jumping back to an older song.
+     Nothing is kept between visits: every visit starts from what Last.fm has */
   const same = (a, b) => !!(a && b && a.name === b.name && txt(a.artist) === txt(b.artist));
   let seen = null;
-  try { const v = JSON.parse(localStorage.getItem('smuci-np') || 'null'); if (v && v.t && Date.now() - v.at < 6 * 36e5) seen = v; } catch (e) {}
   const show = list => {
     const songs = list.filter(t => !NOISE.test(`${t.name} ${txt(t.album)} ${txt(t.artist)}`));
     let t = songs[0], rest = songs.slice(1);
@@ -1530,9 +1549,8 @@ const listen = { playing: false };
     let status = live ? 'Playing now' : t.date ? ago(+t.date.uts * 1000) : 'Played recently';
     if (live) {
       seen = { t: { name: t.name, artist: { '#text': txt(t.artist) }, album: { '#text': txt(t.album) }, image: t.image || [] }, at: Date.now() };
-      try { localStorage.setItem('smuci-np', JSON.stringify(seen)); } catch (e) {}
       rest = songs.slice(1).filter(s => !same(s, t) || !s.date || Date.now() - s.date.uts * 1000 > 15 * 6e4);
-    } else if (seen && !same(seen.t, t) && (!t.date || seen.at > t.date.uts * 1000)) {
+    } else if (seen && Date.now() - seen.at < 20 * 6e4 && !same(seen.t, t) && (!t.date || seen.at > t.date.uts * 1000)) {
       rest = songs; t = seen.t; status = ago(seen.at);
     }
     wt.textContent = status;
@@ -1561,18 +1579,26 @@ const listen = { playing: false };
     try { const j = await api('user.getrecenttracks', 'limit=30'); show([].concat(j.recenttracks.track || [])); } catch (e) {}
     busy = false;
   };
-  setTimeout(load, 1200);
+  load();
   setInterval(load, 10000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 10000) load(); });
+  const back = () => { if (!document.hidden && Date.now() - last > 3000) load(); };
+  document.addEventListener('visibilitychange', back);
+  addEventListener('focus', back);
+  addEventListener('pageshow', e => { if (e.persisted) { last = 0; back(); } });
   d.addEventListener('opened', () => { if (Date.now() - last > 5000) load(); });
 }
 
 /* rooms open from wherever you clicked, and close a little faster than they open */
 const arts = new Map();
+let kbd = false;
+addEventListener('keydown', () => { kbd = true; }, true);
+addEventListener('pointerdown', () => { kbd = false; }, true);
 function openRoom(id, x, y) {
   const d = sec('d-' + id);
   if (!d || d.open) return;
   d.showModal();
+  /* opened by touch or mouse: start focus on the room itself, so the close button doesn't light up with a ring; keyboard users still land on it */
+  if (!kbd) { d.tabIndex = -1; d.focus({ preventScroll: true }); }
   d.dispatchEvent(new Event('opened'));
   const b = d.getBoundingClientRect();
   d.style.transformOrigin = x == null ? '' : `${x - b.left}px ${y - b.top}px`;
